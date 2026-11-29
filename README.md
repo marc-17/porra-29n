@@ -1,6 +1,11 @@
 # La Porra del 29N
 
-Web para predecir las generales del 29N: ordenar 5 partidos por votos y decir si PP + Vox llegan a 176. Hace falta nombre + correo (una predicción por correo). Cierra a las 20:00 y, cuando publiques el resultado, sale el ranking.
+Porra de las generales del 29N con dos modos:
+
+- **Fácil**: ordenar 5 partidos por votos y decir si PP + Vox llegan a 176.
+- **Experto**: repartir los 350 escaños entre 12 candidaturas.
+
+Hace falta nombre + correo (una porra por correo y por modo). Cierra a las 20:00 y, cuando publiques el resultado, salen las dos clasificaciones.
 
 ## Estructura
 
@@ -32,7 +37,7 @@ El correo **no se guarda**: se guarda una huella HMAC para detectar duplicados.
 ## Esta noche
 
 1. Cuando el escrutinio esté claro, entra en `tu-web.vercel.app/admin.html`.
-2. Pon la clave, toca los partidos en el orden real, marca si PP + Vox llegan a 176.
+2. Pon la clave, toca los 5 partidos en el orden real de votos y rellena los escaños reales (lo de los 176 sale solo). Si aún no están los escaños, marca lo de los 176 a mano y se publica solo el modo fácil; luego vuelves a publicar con los escaños.
 3. **Vista previa** para ver el ranking y quitar nombres feos (van en el cuadro de ocultar).
 4. **Publicar**. La web ya enseña el ranking a todo el mundo.
 
@@ -40,9 +45,9 @@ Cada cálculo lee todas las predicciones una vez (1 lectura por predicción), as
 
 ## Puntos
 
-- 3 puntos por partido en su puesto exacto, 1 si fallas por un puesto
-- 5 puntos por acertar lo de la mayoría absoluta
-- Máximo 20. Empates: gana quien predijo antes.
+- Fácil: 3 puntos por partido en su puesto exacto, 1 si fallas por un puesto, 5 por acertar lo de los 176. Máximo 20.
+- Experto: suma de escaños de diferencia con el resultado real. Cuantos menos, mejor.
+- Empates: gana quien jugó antes.
 
 ## Límites
 

@@ -4,67 +4,101 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Admin · Porra 29N</title>
+<title>Panel · Porra 29N</title>
 <style>
-  body{margin:0;background:#070b16;color:#eef2ff;font-family:system-ui,sans-serif}
-  .w{max-width:520px;margin:0 auto;padding:20px 16px 60px}
-  h1{font-size:24px} .c{background:#0f1626;border:1px solid #222d47;border-radius:16px;padding:16px;margin:12px 0}
-  label{display:block;font-size:13px;color:#8b97b9;margin:8px 0 6px}
-  input,textarea{width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #222d47;background:#0b1120;color:#eef2ff;font:inherit;font-size:16px}
-  .ps{display:grid;gap:6px}
-  .ps button,.bl button{padding:12px;border-radius:10px;border:1px solid #222d47;background:#0b1120;color:#eef2ff;font:inherit;font-weight:700;text-align:left;cursor:pointer}
-  .ps button.on{border-color:#ffd24a} .bl{display:grid;grid-template-columns:1fr 1fr;gap:6px} .bl button.on{border-color:#ffd24a}
-  .go{width:100%;padding:14px;border:none;border-radius:12px;font:inherit;font-weight:800;font-size:16px;margin-top:8px;cursor:pointer}
-  .a{background:#222d47;color:#eef2ff} .b{background:#ffd24a;color:#141000}
-  pre{white-space:pre-wrap;font-size:13px;color:#cfd6ef} .e{color:#ff5d6c}
+  body{margin:0;background:#E6EBF2;color:#18233F;font:16px/1.5 system-ui,sans-serif}
+  .w{max-width:560px;margin:0 auto;padding:20px 16px 60px}
+  h1{font-size:26px;margin:0 0 12px} h2{font-size:18px;margin:0 0 4px}
+  .c{background:#fff;border-radius:12px;padding:16px;margin:12px 0}
+  p.a{margin:0 0 10px;color:#5B6680;font-size:14px}
+  input,textarea{width:100%;box-sizing:border-box;padding:11px;border:1px solid #CBD3E0;border-radius:8px;font:inherit}
+  .ord{display:grid;gap:6px}
+  .ord button,.sn button{padding:11px;border:1px solid #CBD3E0;border-radius:8px;background:#fff;font:inherit;font-weight:600;text-align:left;cursor:pointer}
+  .ord button.on,.sn button.on{border-color:#18233F;box-shadow:inset 0 0 0 1px #18233F}
+  .sn{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .esc{display:grid;grid-template-columns:1fr 80px;gap:6px 10px;align-items:center}
+  .esc input{text-align:center;font-weight:700}
+  .tot{margin-top:8px;font-weight:700}
+  .go{width:100%;padding:14px;border:0;border-radius:10px;font:inherit;font-weight:700;margin-top:8px;cursor:pointer}
+  .v{background:#fff;border:1px solid #18233F} .p{background:#18233F;color:#fff}
+  pre{white-space:pre-wrap;font-size:14px;margin:0} .e{color:#B4232F}
 </style>
 </head>
 <body>
 <div class="w">
-  <h1>⚙️ Admin · Porra 29N</h1>
+  <h1>Panel de la porra</h1>
   <div class="c">
-    <label>Clave de admin (la variable ADMIN_KEY)</label>
-    <input id="clave" type="password" autocomplete="off">
+    <h2>Clave</h2>
+    <input id="clave" type="password" autocomplete="off" placeholder="ADMIN_KEY">
   </div>
   <div class="c">
-    <label>Orden REAL por votos (toca en orden, del 1º al 5º)</label>
-    <div class="ps" id="ps"></div>
-    <label>¿PP + Vox suman 176 o más?</label>
-    <div class="bl"><button data-b="si">Sí</button><button data-b="no">No</button></div>
-    <label>Nombres a ocultar del ranking (uno por línea)</label>
-    <textarea id="ocultar" rows="3" placeholder="Nombres feos o de broma"></textarea>
-    <button class="go a" id="ver">Vista previa (no publica)</button>
-    <button class="go b" id="pub">Publicar resultados</button>
+    <h2>Orden real por votos</h2>
+    <p class="a">Toca del primero al quinto.</p>
+    <div class="ord" id="ord"></div>
   </div>
-  <div class="c"><pre id="out">—</pre></div>
+  <div class="c">
+    <h2>Escaños reales</h2>
+    <p class="a">Si los rellenas (tienen que sumar 350), se calcula el modo experto y lo de los 176 sale solo. Si los dejas vacíos, solo se publica el modo fácil.</p>
+    <div class="esc" id="esc"></div>
+    <div class="tot" id="tot">0 de 350</div>
+  </div>
+  <div class="c" id="cBloque">
+    <h2>¿PP y Vox llegan a 176?</h2>
+    <p class="a">Solo hace falta si no has puesto los escaños.</p>
+    <div class="sn"><button data-b="si">Sí</button><button data-b="no">No</button></div>
+  </div>
+  <div class="c">
+    <h2>Nombres a ocultar</h2>
+    <p class="a">Uno por línea, tal cual aparecen en la clasificación.</p>
+    <textarea id="ocultar" rows="3"></textarea>
+    <button class="go v" id="ver">Ver clasificación sin publicar</button>
+    <button class="go p" id="pub">Publicar resultados</button>
+  </div>
+  <div class="c"><pre id="out">Aquí saldrá la clasificación.</pre></div>
 </div>
 <script>
 const $ = (s) => document.querySelector(s);
-let partidos = [], orden = [], bloque = null;
-fetch('/api/estado').then((r) => r.json()).then((j) => { partidos = j.partidos; pinta(); });
-function pinta() {
-  const box = $('#ps'); box.innerHTML = '';
-  partidos.forEach((p) => {
-    const i = orden.indexOf(p.id), b = document.createElement('button');
-    b.className = i >= 0 ? 'on' : ''; b.textContent = (i >= 0 ? (i + 1) + 'º  ' : '·  ') + p.nombre;
-    b.onclick = () => { i >= 0 ? orden.splice(i, 1) : orden.push(p.id); pinta(); };
+let E, orden = [], bloque = null;
+const esc = () => { const o = {}; let t = 0; E.partidos.forEach((p) => { const v = parseInt($('#e_' + p.id).value, 10) || 0; o[p.id] = v; t += v; }); return { o, t }; };
+fetch('/api/estado').then((r) => r.json()).then((j) => {
+  E = j; pintaOrden();
+  const box = $('#esc');
+  E.partidos.forEach((p) => {
+    const l = document.createElement('label'); l.textContent = p.nombre; l.htmlFor = 'e_' + p.id;
+    const i = document.createElement('input'); i.id = 'e_' + p.id; i.inputMode = 'numeric'; i.oninput = total;
+    box.append(l, i);
+  });
+});
+function pintaOrden() {
+  const box = $('#ord'); box.innerHTML = '';
+  E.facil.forEach((id) => {
+    const p = E.partidos.find((x) => x.id === id), i = orden.indexOf(id), b = document.createElement('button');
+    b.className = i >= 0 ? 'on' : ''; b.textContent = (i >= 0 ? `${i + 1}º  ` : '') + p.nombre;
+    b.onclick = () => { i >= 0 ? orden.splice(i, 1) : orden.push(id); pintaOrden(); };
     box.append(b);
   });
 }
-document.querySelectorAll('.bl button').forEach((b) => b.onclick = () => {
-  bloque = b.dataset.b; document.querySelectorAll('.bl button').forEach((x) => x.classList.toggle('on', x === b));
+function total() {
+  const { o, t } = esc();
+  $('#tot').textContent = `${t} de 350` + (t === 350 ? `. PP y Vox: ${o.pp + o.vox}` : '');
+  $('#cBloque').hidden = t === 350;
+}
+document.querySelectorAll('.sn button').forEach((b) => b.onclick = () => {
+  bloque = b.dataset.b; document.querySelectorAll('.sn button').forEach((x) => x.classList.toggle('on', x === b));
 });
 async function enviar(publicar) {
-  if (publicar && !confirm('¿Publicar el ranking para todo el mundo?')) return;
+  if (publicar && !confirm('¿Publicar la clasificación para todo el mundo?')) return;
+  const { o, t } = esc();
   const out = $('#out'); out.className = ''; out.textContent = 'Calculando…';
   try {
     const r = await fetch('/api/resultados', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ clave: $('#clave').value, orden, bloque, ocultar: $('#ocultar').value, publicar }) });
+      body: JSON.stringify({ clave: $('#clave').value, orden, bloque, escanos: t > 0 ? o : null, ocultar: $('#ocultar').value, publicar }) });
     const j = await r.json();
     if (!r.ok) throw new Error(j.error);
-    out.textContent = `${j.publicado ? '✅ PUBLICADO' : '👀 Vista previa'} · ${j.total} predicciones\n\n` +
-      j.ranking.map((x, i) => `${i + 1}. ${x.nombre} — ${x.puntos}`).join('\n');
-  } catch (e) { out.className = 'e'; out.textContent = e.message; }
+    const f = j.rankingFacil.map((x, i) => `${i + 1}. ${x.nombre}: ${x.valor} pts`).join('\n') || 'Nadie';
+    const e = j.escanos ? (j.rankingExperto.map((x, i) => `${i + 1}. ${x.nombre}: ${x.valor} de desvío`).join('\n') || 'Nadie') : 'Sin escaños reales todavía';
+    out.textContent = `${j.publicado ? 'PUBLICADO' : 'Vista previa'}\n\nFácil (${j.totalFacil})\n${f}\n\nExperto (${j.totalExperto})\n${e}`;
+  } catch (err) { out.className = 'e'; out.textContent = err.message; }
 }
 $('#ver').onclick = () => enviar(false);
 $('#pub').onclick = () => enviar(true);
