@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La Porra del 29N · ¿Quién gana las generales?</title>
+<meta name="description" content="Haz tu predicción de las elecciones generales del 29 de noviembre y compite con tus amigos.">
+<meta property="og:title" content="La Porra del 29N">
+<meta property="og:description" content="¿Quién gana las generales? Haz tu predicción antes de las 20:00.">
+<meta name="theme-color" content="#070b16">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#070b16; --card:#0f1626; --card2:#141d31; --line:#222d47;
+    --txt:#eef2ff; --mut:#8b97b9; --acc:#ffd24a; --ok:#3ddc97; --bad:#ff5d6c;
+    --r:18px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--txt);font-family:Archivo,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  body{min-height:100vh;background:
+      radial-gradient(900px 500px at 50% -120px,#1a2a55 0%,transparent 70%),
+      radial-gradient(600px 400px at 100% 100%,#1b1230 0%,transparent 70%),var(--bg)}
+  .wrap{max-width:560px;margin:0 auto;padding:20px 16px 60px}
+  header{text-align:center;padding-top:8px}
+  .tag{display:inline-flex;gap:8px;align-items:center;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);
+       border:1px solid var(--line);padding:6px 12px;border-radius:99px;background:#0b1120}
+  .tag i{width:8px;height:8px;border-radius:50%;background:var(--bad);box-shadow:0 0 0 0 rgba(255,93,108,.7);animation:pulse 1.6s infinite}
+  @keyframes pulse{70%{box-shadow:0 0 0 10px rgba(255,93,108,0)}100%{box-shadow:0 0 0 0 rgba(255,93,108,0)}}
+  h1{font-weight:900;font-size:clamp(38px,11vw,60px);line-height:.95;margin:14px 0 6px;letter-spacing:-.02em}
+  h1 span{color:var(--acc)}
+  .sub{color:var(--mut);margin:0 0 10px;font-size:16px}
+  #hemi{width:100%;max-width:440px;display:block;margin:6px auto 0}
+  .count{display:flex;justify-content:center;gap:8px;margin:10px 0 4px}
+  .count div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-width:64px}
+  .count b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+  .count small{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+  .meta{color:var(--mut);font-size:13px;text-align:center;margin:6px 0 18px}
+  .card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--r);padding:18px;margin:14px 0}
+  .card h2{font-size:19px;margin:0 0 4px;display:flex;gap:10px;align-items:center}
+  .card h2 .n{width:26px;height:26px;border-radius:50%;background:var(--acc);color:#111;font-size:14px;display:grid;place-items:center;flex:none}
+  .card p.h{color:var(--mut);margin:0 0 14px;font-size:14px}
+  .parties{display:grid;gap:8px}
+  .party{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line);
+         background:#0b1120;color:var(--txt);font:inherit;font-size:17px;font-weight:700;cursor:pointer;text-align:left;
+         transition:transform .12s,border-color .2s,background .2s;position:relative;overflow:hidden}
+  .party:active{transform:scale(.98)}
+  .party .dot{width:14px;height:14px;border-radius:50%;flex:none}
+  .party .pos{margin-left:auto;width:34px;height:34px;border-radius:10px;border:1px dashed var(--line);display:grid;place-items:center;
+              color:var(--mut);font-weight:900;font-size:17px}
+  .party.on{border-color:var(--c);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 22%,#0b1120),#0b1120 70%)}
+  .party.on .pos{border:none;background:var(--c);color:#fff}
+  .row{display:flex;gap:8px;justify-content:space-between;align-items:center;margin-top:10px}
+  .link{background:none;border:none;color:var(--mut);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer;padding:4px}
+  .choices{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .choice{padding:16px 10px;border-radius:14px;border:1px solid var(--line);background:#0b1120;color:var(--txt);font:inherit;font-weight:700;font-size:16px;cursor:pointer}
+  .choice small{display:block;color:var(--mut);font-weight:500;font-size:12px;margin-top:4px}
+  .choice.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,#0b1120)}
+  label.f{display:block;font-size:13px;color:var(--mut);margin:10px 0 6px}
+  input[type=text],input[type=email]{width:100%;padding:14px;border-radius:12px;border:1px solid var(--line);background:#0b1120;color:var(--txt);font:inherit;font-size:16px}
+  input:focus{outline:2px solid var(--acc);outline-offset:1px;border-color:transparent}
+  .check{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:13px;color:var(--mut);line-height:1.4}
+  .check input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--acc)}
+  .btn{width:100%;margin-top:16px;padding:17px;border-radius:14px;border:none;background:var(--acc);color:#141000;font:inherit;font-weight:900;font-size:18px;cursor:pointer;
+       box-shadow:0 10px 30px -10px rgba(255,210,74,.6);transition:transform .12s,opacity .2s}
+  .btn:active{transform:scale(.98)}
+  .btn:disabled{opacity:.4;box-shadow:none;cursor:not-allowed}
+  .btn.ghost{background:transparent;color:var(--txt);border:1px solid var(--line);box-shadow:none;font-weight:700;font-size:16px}
+  .msg{margin-top:12px;font-size:14px;min-height:1em;text-align:center}
+  .msg.err{color:var(--bad)} .msg.ok{color:var(--ok)}
+  .center{text-align:center}
+  .big{font-size:46px;margin:6px 0}
+  .mine{display:grid;gap:6px;margin:12px 0}
+  .mine div{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:#0b1120;border:1px solid var(--line);font-weight:700}
+  .mine div b{width:24px;color:var(--mut)}
+  .podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:8px;margin:10px 0 16px}
+  .podium>div{border-radius:14px 14px 6px 6px;padding:12px 6px;text-align:center;background:#0b1120;border:1px solid var(--line);overflow:hidden}
+  .podium .p1{padding-top:22px;border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,#0b1120)}
+  .podium .medal{font-size:28px}
+  .podium .nm{font-weight:900;font-size:15px;margin-top:4px;word-break:break-word}
+  .podium .pt{color:var(--mut);font-size:13px}
+  ol.rank{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+  ol.rank li{display:flex;gap:10px;padding:10px 12px;border-radius:10px;background:#0b1120;font-variant-numeric:tabular-nums}
+  ol.rank li .i{color:var(--mut);width:28px}
+  ol.rank li .p{margin-left:auto;font-weight:900}
+  .hide{display:none!important}
+  footer{color:var(--mut);font-size:12px;text-align:center;margin-top:30px;line-height:1.5}
+  .rise{animation:rise .5s ease both}
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="tag"><i></i> Generales · 29 de noviembre</span>
+    <h1>La Porra<br>del <span>29N</span></h1>
+    <p class="sub">¿Quién gana las generales? Haz tu predicción y compite con todos.</p>
+    <svg id="hemi" viewBox="0 0 440 230" aria-hidden="true"></svg>
+    <div class="count" id="count"></div>
+    <div class="meta" id="meta">Cargando…</div>
+  </header>
+
+  <!-- FORMULARIO -->
+  <main id="vForm" class="hide">
+    <section class="card rise">
+      <h2><span class="n">1</span> Ordena por votos</h2>
+      <p class="h">Toca los partidos del que más votos saca en toda España al que menos. Toca otra vez para quitarlo.</p>
+      <div class="parties" id="parties"></div>
+      <div class="row"><span class="meta" id="ordHint" style="margin:0">0 de 5</span><button class="link" id="reset">Empezar de nuevo</button></div>
+    </section>
+
+    <section class="card rise">
+      <h2><span class="n">2</span> ¿PP + Vox suman mayoría absoluta?</h2>
+      <p class="h">Mayoría absoluta = 176 escaños de 350.</p>
+      <div class="choices">
+        <button class="choice" data-b="si">Sí, llegan<small>176 o más</small></button>
+        <button class="choice" data-b="no">No llegan<small>175 o menos</small></button>
+      </div>
+    </section>
+
+    <section class="card rise">
+      <h2><span class="n">3</span> Guarda tu predicción</h2>
+      <label class="f" for="nombre">Tu nombre (saldrá en el ranking)</label>
+      <input type="text" id="nombre" maxlength="24" autocomplete="nickname" placeholder="Ej: Marc">
+      <label class="f" for="email">Tu correo (solo para que nadie vote mil veces)</label>
+      <input type="email" id="email" autocomplete="email" inputmode="email" placeholder="tu@correo.com">
+      <label class="check"><input type="checkbox" id="acepto">
+        <span>Acepto participar. Mi correo no se guarda tal cual: solo se usa una huella cifrada para evitar predicciones repetidas. No se envían correos ni se comparte con nadie.</span></label>
+      <button class="btn" id="enviar" disabled>Guardar mi predicción</button>
+      <div class="msg" id="msg"></div>
+    </section>
+  </main>
+
+  <!-- YA PARTICIPADO -->
+  <main id="vDone" class="hide">
+    <section class="card center rise">
+      <div class="big">🗳️</div>
+      <h2 style="justify-content:center">¡Predicción guardada!</h2>
+      <p class="h">Cierra a las 20:00. Esta noche, cuando haya resultados, vuelve aquí para ver el ranking.</p>
+      <div class="mine" id="mine"></div>
+      <button class="btn" id="share">Pasársela a los colegas</button>
+      <div class="msg" id="shareMsg"></div>
+    </section>
+  </main>
+
+  <!-- CERRADO SIN RESULTADOS -->
+  <main id="vClosed" class="hide">
+    <section class="card center rise">
+      <div class="big">⏳</div>
+      <h2 style="justify-content:center">Predicciones cerradas</h2>
+      <p class="h" id="closedTxt">Se está contando. El ranking aparecerá aquí cuando el resultado esté claro.</p>
+    </section>
+  </main>
+
+  <!-- RESULTADOS -->
+  <main id="vRes" class="hide">
+    <section class="card rise">
+      <h2>🏁 Resultado real</h2>
+      <div class="mine" id="realOrd"></div>
+      <p class="h" id="realBloq" style="margin:6px 0 0"></p>
+    </section>
+    <section class="card rise">
+      <h2>🏆 Los que más han acertado</h2>
+      <p class="h" id="resTotal"></p>
+      <div class="podium" id="podium"></div>
+      <ol class="rank" id="rank"></ol>
+    </section>
+    <section class="card rise">
+      <h2>🔎 ¿Cuánto has sacado tú?</h2>
+      <input type="email" id="buscaEmail" placeholder="El correo con el que participaste" inputmode="email">
+      <button class="btn ghost" id="buscar">Ver mi puntuación</button>
+      <div class="msg" id="buscaMsg"></div>
+    </section>
+  </main>
+
+  <footer>
+    3 puntos por cada partido en su puesto exacto, 1 si fallas por un puesto y 5 por acertar lo de la mayoría.<br>
+    Porra entre amigos, sin relación con ningún partido ni con el Ministerio del Interior.
+  </footer>
+</div>
+
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const S = { estado: null, orden: [], bloque: null, partidos: [] };
+  const store = {
+    get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+    set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+  };
+  const P = (id) => S.partidos.find((p) => p.id === id) || { nombre: id, color: '#888' };
+  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+
+  /* ---------- Hemiciclo decorativo ---------- */
+  const hemiDots = [];
+  function drawHemi() {
+    const svg = $('#hemi'), cx = 220, cy = 220, rows = 9, total = 350;
+    const radii = Array.from({ length: rows }, (_, i) => 108 + i * 13.2);
+    const sum = radii.reduce((a, b) => a + b, 0);
+    let ns = radii.map((r) => Math.round((r / sum) * total));
+    ns[rows - 1] += total - ns.reduce((a, b) => a + b, 0);
+    const pts = [];
+    radii.forEach((r, i) => {
+      for (let k = 0; k < ns[i]; k++) {
+        const a = Math.PI - (k / (ns[i] - 1)) * Math.PI;
+        pts.push({ x: cx + r * Math.cos(a), y: cy - r * Math.sin(a), a });
+      }
+    });
+    pts.sort((p, q) => q.a - p.a); // de izquierda a derecha
+    const NS = 'http://www.w3.org/2000/svg';
+    pts.forEach((p) => {
+      const c = document.createElementNS(NS, 'circle');
+      c.setAttribute('cx', p.x.toFixed(1)); c.setAttribute('cy', p.y.toFixed(1)); c.setAttribute('r', '4.3');
+      c.setAttribute('fill', '#1f2a44'); c.style.transition = 'fill .6s';
+      svg.appendChild(c); hemiDots.push(c);
+    });
+    const t = document.createElementNS(NS, 'text');
+    t.setAttribute('x', cx); t.setAttribute('y', cy - 26); t.setAttribute('text-anchor', 'middle');
+    t.setAttribute('fill', '#eef2ff'); t.setAttribute('font-size', '34'); t.setAttribute('font-weight', '900');
+    t.setAttribute('font-family', 'Archivo, system-ui'); t.textContent = '350';
+    const t2 = t.cloneNode(); t2.setAttribute('y', cy - 8); t2.setAttribute('font-size', '10.5');
+    t2.setAttribute('fill', '#8b97b9'); t2.setAttribute('font-weight', '500'); t2.textContent = 'ESCAÑOS · 176 PARA GOBERNAR';
+    svg.append(t, t2);
+  }
+  // Colorea el hemiciclo con el orden elegido (decorativo: más peso al primero)
+  function paintHemi(orden) {
+    const pesos = [34, 30, 20, 9, 7];
+    let idx = 0;
+    const cortes = orden.map((id, i) => { idx += Math.round((pesos[i] / 100) * 350); return { id, hasta: idx }; });
+    hemiDots.forEach((d, i) => {
+      const c = cortes.find((x) => i < x.hasta);
+      d.setAttribute('fill', c ? P(c.id).color : '#1f2a44');
+    });
+  }
+  let twinkle;
+  function idleHemi() {
+    clearInterval(twinkle);
+    twinkle = setInterval(() => {
+      if (S.orden.length) return;
+      const d = hemiDots[Math.floor(Math.random() * hemiDots.length)];
+      const c = S.partidos[Math.floor(Math.random() * S.partidos.length)];
+      if (!d || !c) return;
+      d.setAttribute('fill', c.color);
+      setTimeout(() => { if (!S.orden.length) d.setAttribute('fill', '#1f2a44'); }, 1400);
+    }, 70);
+  }
+
+  /* ---------- Cuenta atrás ---------- */
+  let offset = 0, tick;
+  function startCount() {
+    clearInterval(tick);
+    const box = $('#count');
+    const upd = () => {
+      const left = S.estado.cierre - (Date.now() + offset);
+      if (left <= 0) { clearInterval(tick); box.innerHTML = ''; cargar(); return; }
+      const h = Math.floor(left / 3.6e6), m = Math.floor(left / 6e4) % 60, s = Math.floor(left / 1e3) % 60;
+      box.innerHTML = '';
+      [[h, 'horas'], [m, 'min'], [s, 'seg']].forEach(([v, l]) => {
+        const d = el('div'); d.append(el('b', '', String(v).padStart(2, '0')), el('small', '', l)); box.append(d);
+      });
+    };
+    upd(); tick = setInterval(upd, 1000);
+  }
+
+  /* ---------- Formulario ---------- */
+  function renderParties() {
+    const box = $('#parties'); box.innerHTML = '';
+    S.partidos.forEach((p) => {
+      const pos = S.orden.indexOf(p.id);
+      const b = el('button', 'party' + (pos >= 0 ? ' on' : ''));
+      b.style.setProperty('--c', p.color);
+      const dot = el('span', 'dot'); dot.style.background = p.color;
+      b.append(dot, el('span', '', p.nombre), el('span', 'pos', pos >= 0 ? String(pos + 1) : '·'));
+      b.onclick = () => {
+        if (pos >= 0) S.orden.splice(pos, 1); else S.orden.push(p.id);
+        if (navigator.vibrate) navigator.vibrate(12);
+        renderParties(); validar();
+      };
+      box.append(b);
+    });
+    $('#ordHint').textContent = S.orden.length === S.partidos.length ? '✅ Orden completo' : `${S.orden.length} de ${S.partidos.length}`;
+    if (S.orden.length) paintHemi(S.orden);
+  }
+  function validar() {
+    const ok = S.orden.length === S.partidos.length && S.bloque &&
+      $('#nombre').value.trim().length >= 2 && /\S+@\S+\.\S+/.test($('#email').value) && $('#acepto').checked;
+    $('#enviar').disabled = !ok;
+  }
+  document.querySelectorAll('.choice').forEach((b) => b.onclick = () => {
+    S.bloque = b.dataset.b;
+    document.querySelectorAll('.choice').forEach((x) => x.classList.toggle('on', x === b));
+    validar();
+  });
+  ['nombre', 'email', 'acepto'].forEach((id) => { $('#' + id).addEventListener('input', validar); $('#' + id).addEventListener('change', validar); });
+  $('#reset').onclick = () => { S.orden = []; hemiDots.forEach((d) => d.setAttribute('fill', '#1f2a44')); renderParties(); validar(); };
+
+  $('#enviar').onclick = async () => {
+    const btn = $('#enviar'), msg = $('#msg');
+    btn.disabled = true; btn.textContent = 'Guardando…'; msg.className = 'msg'; msg.textContent = '';
+    const body = { nombre: $('#nombre').value, email: $('#email').value, orden: S.orden, bloque: S.bloque, acepto: $('#acepto').checked };
+    try {
+      const r = await fetch('/api/predecir', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || 'Error guardando');
+      store.set('porra29n', { nombre: body.nombre.trim(), orden: S.orden, bloque: S.bloque });
+      show('vDone'); renderMine();
+    } catch (e) {
+      msg.className = 'msg err'; msg.textContent = e.message;
+      btn.textContent = 'Guardar mi predicción'; validar();
+    }
+  };
+
+  function renderOrden(box, orden) {
+    box.innerHTML = '';
+    orden.forEach((id, i) => {
+      const d = el('div'); const dot = el('span', 'dot');
+      dot.style.cssText = `width:12px;height:12px;border-radius:50%;background:${P(id).color}`;
+      d.append(el('b', '', i + 1 + 'º'), dot, el('span', '', P(id).nombre)); box.append(d);
+    });
+  }
+  function renderMine() {
+    const m = store.get('porra29n'); if (!m) return;
+    renderOrden($('#mine'), m.orden);
+    const d = el('div'); d.append(el('b', '', '🏛️'), el('span', '', m.bloque === 'si' ? 'PP + Vox llegan a 176' : 'PP + Vox no llegan a 176'));
+    $('#mine').append(d);
+    paintHemi(m.orden);
+  }
+  $('#share').onclick = async () => {
+    const m = store.get('porra29n');
+    const txt = m ? `Mi porra del 29N: ${m.orden.map((id, i) => `${i + 1}º ${P(id).nombre}`).join(', ')}. ¿Te atreves?` : '¿Te atreves con la porra del 29N?';
+    try {
+      if (navigator.share) await navigator.share({ title: 'La Porra del 29N', text: txt, url: location.origin });
+      else { await navigator.clipboard.writeText(`${txt} ${location.origin}`); $('#shareMsg').className = 'msg ok'; $('#shareMsg').textContent = 'Enlace copiado ✅'; }
+    } catch {}
+  };
+
+  /* ---------- Resultados ---------- */
+  function renderRes(r) {
+    renderOrden($('#realOrd'), r.orden);
+    paintHemi(r.orden);
+    $('#realBloq').textContent = r.bloque === 'si' ? '🏛️ PP + Vox suman mayoría absoluta (176 o más).' : '🏛️ PP + Vox no llegan a la mayoría absoluta.';
+    $('#resTotal').textContent = `${r.total} predicciones · máximo ${S.estado.max} puntos`;
+    const pod = $('#podium'); pod.innerHTML = '';
+    const top = r.ranking.slice(0, 3);
+    [[1, '🥈'], [0, '🥇'], [2, '🥉']].forEach(([i, medal]) => {
+      const x = top[i]; const d = el('div', i === 0 ? 'p1' : '');
+      if (x) d.append(el('div', 'medal', medal), el('div', 'nm', x.nombre), el('div', 'pt', `${x.puntos} pts`));
+      else d.style.visibility = 'hidden';
+      pod.append(d);
+    });
+    const ol = $('#rank'); ol.innerHTML = '';
+    let puesto = 0, prev = null;
+    r.ranking.forEach((x, i) => {
+      if (x.puntos !== prev) { puesto = i + 1; prev = x.puntos; }
+      if (i < 3) return;
+      const li = el('li'); li.append(el('span', 'i', puesto + 'º'), el('span', '', x.nombre), el('span', 'p', x.puntos));
+      ol.append(li);
+    });
+  }
+  $('#buscar').onclick = async () => {
+    const msg = $('#buscaMsg'); msg.className = 'msg'; msg.textContent = 'Buscando…';
+    try {
+      const r = await fetch('/api/mi-puntuacion', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: $('#buscaEmail').value }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || 'No encontrado');
+      msg.className = 'msg ok';
+      msg.textContent = `${j.nombre}: ${j.puntos} de ${j.max} puntos · puesto ${j.puesto} de ${j.total}`;
+    } catch (e) { msg.className = 'msg err'; msg.textContent = e.message; }
+  };
+
+  /* ---------- Vistas ---------- */
+  function show(id) { ['vForm', 'vDone', 'vClosed', 'vRes'].forEach((v) => $('#' + v).classList.toggle('hide', v !== id)); }
+
+  async function cargar() {
+    try {
+      const r = await fetch('/api/estado', { cache: 'no-store' });
+      if (!r.ok) throw 0;
+      S.estado = await r.json();
+    } catch {
+      $('#meta').textContent = 'No se ha podido conectar. Recarga en un momento.'; return;
+    }
+    S.partidos = S.estado.partidos;
+    offset = S.estado.ahora - Date.now();
+    const abierto = Date.now() + offset < S.estado.cierre;
+    const t = S.estado.total;
+    $('#meta').textContent = abierto
+      ? `${t} ${t === 1 ? 'persona ha' : 'personas han'} hecho su predicción · cierra a las 20:00`
+      : `${t} predicciones · cerrado a las 20:00`;
+
+    if (S.estado.resultados) { $('#count').innerHTML = ''; show('vRes'); renderRes(S.estado.resultados); return; }
+    if (!abierto) { $('#count').innerHTML = ''; show('vClosed'); setTimeout(cargar, 60000); return; }
+    startCount();
+    if (store.get('porra29n')) { show('vDone'); renderMine(); return; }
+    show('vForm'); renderParties(); idleHemi();
+  }
+
+  drawHemi();
+  cargar();
+})();
+</script>
+</body>
+</html>

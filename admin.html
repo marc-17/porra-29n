@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin · Porra 29N</title>
+<style>
+  body{margin:0;background:#070b16;color:#eef2ff;font-family:system-ui,sans-serif}
+  .w{max-width:520px;margin:0 auto;padding:20px 16px 60px}
+  h1{font-size:24px} .c{background:#0f1626;border:1px solid #222d47;border-radius:16px;padding:16px;margin:12px 0}
+  label{display:block;font-size:13px;color:#8b97b9;margin:8px 0 6px}
+  input,textarea{width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #222d47;background:#0b1120;color:#eef2ff;font:inherit;font-size:16px}
+  .ps{display:grid;gap:6px}
+  .ps button,.bl button{padding:12px;border-radius:10px;border:1px solid #222d47;background:#0b1120;color:#eef2ff;font:inherit;font-weight:700;text-align:left;cursor:pointer}
+  .ps button.on{border-color:#ffd24a} .bl{display:grid;grid-template-columns:1fr 1fr;gap:6px} .bl button.on{border-color:#ffd24a}
+  .go{width:100%;padding:14px;border:none;border-radius:12px;font:inherit;font-weight:800;font-size:16px;margin-top:8px;cursor:pointer}
+  .a{background:#222d47;color:#eef2ff} .b{background:#ffd24a;color:#141000}
+  pre{white-space:pre-wrap;font-size:13px;color:#cfd6ef} .e{color:#ff5d6c}
+</style>
+</head>
+<body>
+<div class="w">
+  <h1>⚙️ Admin · Porra 29N</h1>
+  <div class="c">
+    <label>Clave de admin (la variable ADMIN_KEY)</label>
+    <input id="clave" type="password" autocomplete="off">
+  </div>
+  <div class="c">
+    <label>Orden REAL por votos (toca en orden, del 1º al 5º)</label>
+    <div class="ps" id="ps"></div>
+    <label>¿PP + Vox suman 176 o más?</label>
+    <div class="bl"><button data-b="si">Sí</button><button data-b="no">No</button></div>
+    <label>Nombres a ocultar del ranking (uno por línea)</label>
+    <textarea id="ocultar" rows="3" placeholder="Nombres feos o de broma"></textarea>
+    <button class="go a" id="ver">Vista previa (no publica)</button>
+    <button class="go b" id="pub">Publicar resultados</button>
+  </div>
+  <div class="c"><pre id="out">—</pre></div>
+</div>
+<script>
+const $ = (s) => document.querySelector(s);
+let partidos = [], orden = [], bloque = null;
+fetch('/api/estado').then((r) => r.json()).then((j) => { partidos = j.partidos; pinta(); });
+function pinta() {
+  const box = $('#ps'); box.innerHTML = '';
+  partidos.forEach((p) => {
+    const i = orden.indexOf(p.id), b = document.createElement('button');
+    b.className = i >= 0 ? 'on' : ''; b.textContent = (i >= 0 ? (i + 1) + 'º  ' : '·  ') + p.nombre;
+    b.onclick = () => { i >= 0 ? orden.splice(i, 1) : orden.push(p.id); pinta(); };
+    box.append(b);
+  });
+}
+document.querySelectorAll('.bl button').forEach((b) => b.onclick = () => {
+  bloque = b.dataset.b; document.querySelectorAll('.bl button').forEach((x) => x.classList.toggle('on', x === b));
+});
+async function enviar(publicar) {
+  if (publicar && !confirm('¿Publicar el ranking para todo el mundo?')) return;
+  const out = $('#out'); out.className = ''; out.textContent = 'Calculando…';
+  try {
+    const r = await fetch('/api/resultados', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ clave: $('#clave').value, orden, bloque, ocultar: $('#ocultar').value, publicar }) });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error);
+    out.textContent = `${j.publicado ? '✅ PUBLICADO' : '👀 Vista previa'} · ${j.total} predicciones\n\n` +
+      j.ranking.map((x, i) => `${i + 1}. ${x.nombre} — ${x.puntos}`).join('\n');
+  } catch (e) { out.className = 'e'; out.textContent = e.message; }
+}
+$('#ver').onclick = () => enviar(false);
+$('#pub').onclick = () => enviar(true);
+</script>
+</body>
+</html>
